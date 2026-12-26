@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">蓝牙小车课堂</string>
+    <string name="brand_fallback">黑马程序员</string>
+    <string name="mode_select_title">选择教学模式</string>
+    <string name="mode_drive_title">驾驶模式</string>
+    <string name="mode_drive_desc">遥控小车，摇杆驾驶</string>
+    <string name="mode_debug_title">调试模式</string>
+    <string name="mode_debug_desc">看原始数据，手动发送（将在下一步加入）</string>
+    <string name="mode_lab_title">课堂实验</string>
+    <string name="mode_lab_desc">一步步做实验（将在下一步加入）</string>
+    <string name="placeholder_step2">将在下一步加入</string>
+    <string name="placeholder_step3">将在第三步加入</string>
+    <string name="tab_ble">蓝牙</string>
+    <string name="tab_joystick">摇杆</string>
+    <string name="tab_settings">设置</string>
+    <string name="tab_vip">VIP</string>
+</resources>

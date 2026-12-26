@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg">#FF0C0D0F</color>
+    <color name="app_bg">#FF0E0F11</color>
+    <color name="card_bg">#FF17191C</color>
+    <color name="text_primary">#FFE6E3DC</color>
+    <color name="accent_silver">#FFC9CED6</color>
+    <color name="warn_red">#FFE5533D</color>
+    <color name="success_green">#FF4CAF7A</color>
+</resources>

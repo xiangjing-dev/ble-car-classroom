@@ -4,6 +4,57 @@
 
 `Kotlin` · `Android` · `Jetpack Compose` · `Bluetooth Low Energy（BLE，低功耗蓝牙）`
 
+## 应用预览
+
+以下 7 张截图采集自 Android 真机上由 Google AI Studio 导出的原安装版，应用版本 1.0（版本号 1）。手机安装包尚未与原始 APK 逐字节核对，也不是本仓库的中性视觉资源版实际编译、安装后的运行截图。展示中的连接状态、距离、电压和串口收发记录均来自应用内置的虚拟小车；采集时未连接或操控真实车辆。状态栏及部分协议、档案名称已作纯色遮挡，画面其余内容保持原状。点击图片可查看原比例大图。
+
+<table>
+  <tbody>
+    <tr>
+      <td align="center" width="33%">
+        <strong>功能首页</strong><br />
+        <a href="docs/screenshots/01-home.png"><img src="docs/screenshots/01-home.png" width="220" alt="蓝牙小车课堂首页，显示驾驶模式、调试模式和课堂实验入口" /></a><br />
+        驾驶、调试、课堂实验三个入口。
+      </td>
+      <td align="center" width="33%">
+        <strong>蓝牙设备管理</strong><br />
+        <a href="docs/screenshots/02-bluetooth.png"><img src="docs/screenshots/02-bluetooth.png" width="220" alt="未连接的蓝牙设备管理页，显示无需硬件的虚拟小车选项" /></a><br />
+        选择设备或进入虚拟小车。
+      </td>
+      <td align="center" width="33%">
+        <strong>虚拟小车</strong><br />
+        <a href="docs/screenshots/05-simulator.png"><img src="docs/screenshots/05-simulator.png" width="220" alt="虚拟小车俯视图与当前模拟状态，车处于停止、占空比为零" /></a><br />
+        观察模拟运动、声光及状态反馈。
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="33%">
+        <strong>串口式调试</strong><br />
+        <a href="docs/screenshots/06-serial-debug.png"><img src="docs/screenshots/06-serial-debug.png" width="220" alt="串口式调试界面，显示带模拟标记的遥测文本和发送区域" /></a><br />
+        读取模拟遥测，查看收发数据与拆帧入口。
+      </td>
+      <td align="center" width="33%">
+        <strong>协议档案</strong><br />
+        <a href="docs/screenshots/08-protocol.png"><img src="docs/screenshots/08-protocol.png" width="220" alt="协议档案列表，显示内置手柄帧和动作型协议选项，部分名称已遮挡" /></a><br />
+        管理内置手柄帧和自定义动作协议。
+      </td>
+      <td align="center" width="33%">
+        <strong>课堂实验</strong><br />
+        <a href="docs/screenshots/09-laboratory.png"><img src="docs/screenshots/09-laboratory.png" width="220" alt="课堂实验目录，显示实验题目和手机已有的三项学习进度" /></a><br />
+        从通信验证到字节与校验原理，共七项实验。<br /><strong>旧版实验4的500 ms提示只适用于手动控制，不代表巡线断连会停车。</strong>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p align="center">
+  <strong>横屏摇杆驾驶（虚拟小车）</strong><br />
+  <a href="docs/screenshots/03-joystick.png"><img src="docs/screenshots/03-joystick.png" width="720" alt="横屏摇杆驾驶界面，模拟小车处于停止状态，显示八字节空档帧、模拟距离及电压" /></a><br />
+  摇杆、声光按键、急停请求入口与即时控制帧集中展示。
+</p>
+
+> 首页和实验目录中的「已完成 3/7」是手机已有的个人学习进度，不是本次测试结果。原安装版实验 4 的 500 ms 失联保护描述仅适用于相符固件的普通手动控制模式，不可理解为 LINE 巡线或 AUTO 自主模式在断连后必停。当前公开版源码已修正相关提示，控制层风险仍需后续实车验证；详见[协议兼容性与停车边界](docs/protocol-compatibility.md)。
+
 ## 不接硬件，从这里开始
 
 做下面的练习时保持真车断电，尤其是之前开启过「自动重连」时。此处只看手机生成的模拟数据。

@@ -50,8 +50,6 @@ captures/
 # AI Studio history / metadata may include collaboration links and original media.
 /metadata.json
 /public/assets/aistudio/
-# Unconfirmed third-party art, including procedural/vector versions; restore locally only.
+# Unconfirmed original third-party PNG art: keep local, never re-add.
 /app/src/main/res/drawable-nodpi/*.png
 /app/src/main/res/mipmap-*/*.png
-/app/src/main/java/com/example/ui/icons/AppIcons.kt
-/app/src/main/java/com/example/ui/SplashScreen.kt

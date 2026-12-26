@@ -81,7 +81,7 @@ object AppPalettes {
 
     val HeimaDark = AppThemeColors(
         id = "heima",
-        nameZh = "黑马（深）",
+        nameZh = "石墨（深）",
         subtitleZh = "曜石黑底 + 钛银亮色",
         isLight = false,
         bg = Color(0xFF0E0F11),

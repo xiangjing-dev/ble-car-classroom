@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original neutral classroom mark: compact geometric car and signal bars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#18394A" android:pathData="M0,0 H108 V108 H0 Z"/>
+    <path android:fillColor="#A3DCE9" android:pathData="M30,50 L39,40 H69 L78,50 V64 H30 Z"/>
+    <path android:fillColor="#345A70" android:pathData="M43,44 H65 L69,50 H39 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M34,60 H43 V64 H34 Z M65,60 H74 V64 H65 Z"/>
+    <path android:fillColor="#86BACB" android:pathData="M35,64 H45 V71 H35 Z M63,64 H73 V71 H63 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M48,34 H60 V37 H48 Z M44,28 H64 V31 H44 Z"/>
+</vector>

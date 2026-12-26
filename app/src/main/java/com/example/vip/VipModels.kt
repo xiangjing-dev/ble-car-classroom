@@ -71,7 +71,7 @@ data class VipJoystickShapeOption(
             VipJoystickShapeOption("square", "方块", "硬朗圆角机甲块"),
             VipJoystickShapeOption("star", "十字星", "四芒星准星手柄"),
             VipJoystickShapeOption("arrow", "箭头", "指向车头竞技箭头"),
-            VipJoystickShapeOption("horse", "马头剪影", "黑马奔腾剪影徽标")
+            VipJoystickShapeOption("horse", "六边形", "六棱几何手柄")
         )
 
         fun fromId(id: String): VipJoystickShapeOption {
@@ -507,22 +507,22 @@ fun DrawScope.drawCustomJoystickKnob(
         }
 
         "horse" -> {
-            drawCircle(
-                color = mainColor,
-                radius = knobRadius * 1.08f,
-                center = knobCenter
-            )
+            // 保留旧设置中的 horse 标识；公开版使用中性六边形。
+            val r = knobRadius * 1.08f
+            val hexagon = Path().apply {
+                moveTo(knobCenter.x - r, knobCenter.y)
+                lineTo(knobCenter.x - r * 0.5f, knobCenter.y - r * 0.86f)
+                lineTo(knobCenter.x + r * 0.5f, knobCenter.y - r * 0.86f)
+                lineTo(knobCenter.x + r, knobCenter.y)
+                lineTo(knobCenter.x + r * 0.5f, knobCenter.y + r * 0.86f)
+                lineTo(knobCenter.x - r * 0.5f, knobCenter.y + r * 0.86f)
+                close()
+            }
+            drawPath(path = hexagon, color = mainColor)
             drawCircle(
                 color = innerColor,
-                radius = knobRadius * 0.92f,
+                radius = knobRadius * 0.33f,
                 center = knobCenter
-            )
-            drawHorseSilhouettePath(
-                cx = knobCenter.x,
-                cy = knobCenter.y,
-                r = knobRadius * 0.72f,
-                fillColor = mainColor,
-                eyeColor = innerColor
             )
         }
 
@@ -545,40 +545,6 @@ fun DrawScope.drawCustomJoystickKnob(
             )
         }
     }
-}
-
-/**
- * 绘制简化马头剪影 Path（供摇杆马头手柄使用）
- */
-fun DrawScope.drawHorseSilhouettePath(
-    cx: Float,
-    cy: Float,
-    r: Float,
-    fillColor: Color,
-    eyeColor: Color
-) {
-    val horsePath = Path().apply {
-        moveTo(cx - r * 0.45f, cy + r * 0.78f)
-        lineTo(cx - r * 0.55f, cy + r * 0.18f)
-        lineTo(cx - r * 0.78f, cy + r * 0.05f)
-        lineTo(cx - r * 0.45f, cy - r * 0.22f)
-        lineTo(cx - r * 0.68f, cy - r * 0.42f)
-        lineTo(cx - r * 0.28f, cy - r * 0.58f)
-        lineTo(cx - r * 0.12f, cy - r * 0.92f)
-        lineTo(cx + r * 0.08f, cy - r * 0.66f)
-        lineTo(cx + r * 0.65f, cy - r * 0.18f)
-        lineTo(cx + r * 0.75f, cy + r * 0.08f)
-        lineTo(cx + r * 0.48f, cy + r * 0.22f)
-        lineTo(cx + r * 0.12f, cy + r * 0.05f)
-        lineTo(cx + r * 0.32f, cy + r * 0.78f)
-        close()
-    }
-    drawPath(path = horsePath, color = fillColor)
-    drawCircle(
-        color = eyeColor,
-        radius = r * 0.12f,
-        center = Offset(cx + r * 0.15f, cy - r * 0.35f)
-    )
 }
 
 /**

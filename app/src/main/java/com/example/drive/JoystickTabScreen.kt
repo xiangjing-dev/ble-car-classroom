@@ -562,7 +562,7 @@ fun JoystickTabScreen(
             },
             text = {
                 Text(
-                    text = "请把小车放在黑线上，周围留出空间，随时准备按住车上的 F1 键急停。",
+                    text = "请把小车放在黑线上，周围留出空间。巡线期间断开蓝牙或中断续期可能不会停车，巡线也不保证避障。随时准备按住车上 F1 停车，并确认车轮静止。",
                     color = Theme.tx,
                     fontSize = 15.sp
                 )
@@ -795,8 +795,8 @@ private fun LineFollowModeView(
 
     val stateNameZh = when {
         lfTelemetry != null -> lfTelemetry.stateNameZh
-        sessionState.isLineFollowRunning -> "跟线运行"
-        else -> "已关闭"
+        sessionState.isLineFollowRunning -> "本地记录运行（未获遥测）"
+        else -> "状态未确认"
     }
 
     // 停车或故障原因（只在停下时显示，故障时用 dg 色）
@@ -992,7 +992,7 @@ private fun LineFollowCenterStatusColumn(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = "巡线状态",
+            text = "巡线状态（最近上报或本地记录）",
             color = Theme.sub,
             fontSize = 13.sp
         )
@@ -1434,8 +1434,8 @@ private fun CenterActionAndTelemetryArea(
 
             // 异常停车或急停时多显示一行 dg 色提示
             val stopAlertText = when {
-                sessionState.emergencyStopLocked -> "急停已锁定，再点一次解除"
-                sessionState.lockedReturnToCenterHint -> "已停车，请把摇杆回中再起步"
+                sessionState.emergencyStopLocked -> "手机端控制已锁定，再点一次解除；请确认车辆已停"
+                sessionState.lockedReturnToCenterHint -> "请确认车辆已停，将摇杆回中再起步"
                 isTelemetryFresh && telemetry != null && telemetry.stopReasonCode != 0 ->
                     telemetry.stopReasonZh
                 else -> null
@@ -1452,7 +1452,7 @@ private fun CenterActionAndTelemetryArea(
         } else {
             // 动作协议的异常或未配置提示
             val actionAlert = when {
-                sessionState.emergencyStopLocked -> "急停已锁定，再点一次解除"
+                sessionState.emergencyStopLocked -> "手机端控制已锁定，再点一次解除；请确认车辆已停"
                 !sessionState.unconfiguredDirectionHint.isNullOrBlank() -> sessionState.unconfiguredDirectionHint
                 else -> null
             }

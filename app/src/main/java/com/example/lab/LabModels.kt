@@ -48,12 +48,12 @@ data class LabExperimentSpec(
             LabExperimentSpec(
                 id = 4,
                 title = "实验 4：丢信号保护",
-                oneSentenceGoal = "验证小车超过 500ms 未收到有效帧时自动急停上锁，且必须先发空档帧才能解锁。",
+                oneSentenceGoal = "验证虚拟小车或相符固件手动控制模式的 500ms 失联保护及空档帧解锁；不是巡线或自主模式停车验证。",
                 involvesMotion = true,
                 requiresBuiltinProtocol = true,
-                preparationText = "本实验会发送前进帧！请先把小车架空，轮子离地，并勾选下方“我已架空”复选框。",
-                expectedPhenomenon = "停止发送约 0.5 秒（500ms）后小车自动停下，遥测中的停车原因变为 3（蓝牙信号丢失）；此时单发前进帧小车不动，必须先发一帧全零空档帧解锁后，再发前进帧小车才会动。",
-                principleExplanation = "车上单片机程序规定 500ms 内必须持续收到合法控制帧，否则判定为蓝牙断线或手机异常，立刻切断电机并进入“上锁”状态；因此 App 在摇杆页面即使摇杆处于中心也必须持续每 50ms 发送空档帧。"
+                preparationText = "本实验仅用于手动模式，会发送前进帧！请先把小车架空，轮子离地，并勾选下方“我已架空”复选框。实车请准备物理停车手段，断开蓝牙不能代替停车。",
+                expectedPhenomenon = "在对应手动模式下，停止发送约 0.5 秒（500ms）后，预期车端报告停车原因 3（蓝牙信号丢失）；上锁后先发空档帧才可解锁。需结合遥测及实际车轮观察验证，手机计时不证明真车已停。",
+                principleExplanation = "对应固件手动模式超过 500ms 未收到有效控制会执行停车与上锁，App 手动模式按配置持续发送控制帧。该规则不适用于 LINE 巡线或 AUTO 自主模式，这些模式可能断连后继续运动。"
             ),
             LabExperimentSpec(
                 id = 5,

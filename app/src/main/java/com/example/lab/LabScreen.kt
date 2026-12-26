@@ -1631,7 +1631,7 @@ private fun Lab4SignalLossExperimentContent(
                     )
                     if (isOver500ms) {
                         Text(
-                            text = "≥ 500ms 已触发保护！",
+                            text = "≥ 500ms 本地计时到达，实际状态待核实",
                             color = WarnRed,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -1671,7 +1671,7 @@ private fun Lab4SignalLossExperimentContent(
                 onClick = {
                     onStopContinuousForward()
                     lastSentTimestampMs = System.currentTimeMillis()
-                    stepFeedbackText = "步骤 ②：已停止发送！请观察上方进度条走到 500ms 标红，停车原因变为 3（信号丢失）并上锁。"
+                    stepFeedbackText = "步骤 ②：已停止持续发送。请观察本地计时及车端回报；对应手动模式预期原因 3 并上锁，但需确认车轮实际已停。"
                 },
                 enabled = enabledByWheelLift && isContinuousSending,
                 modifier = Modifier
@@ -1717,7 +1717,7 @@ private fun Lab4SignalLossExperimentContent(
                     onStopContinuousForward()
                     onSendSingleFrame(neutralFrame)
                     lastSentTimestampMs = System.currentTimeMillis()
-                    stepFeedbackText = "步骤 ⑤-1：已发送全零空档帧 (DD 77 00 00 00 00 00 00)，小车已解除锁定！现在请立刻点击右侧「再发前进帧」。"
+                    stepFeedbackText = "步骤 ⑤-1：已请求发送全零空档帧 (DD 77 00 00 00 00 00 00)，请观察车端状态确认解锁，再尝试右侧「再发前进帧」。"
                 },
                 enabled = enabledByWheelLift,
                 modifier = Modifier
@@ -1737,7 +1737,7 @@ private fun Lab4SignalLossExperimentContent(
                 onClick = {
                     onSendSingleFrame(forwardFrame60)
                     lastSentTimestampMs = System.currentTimeMillis()
-                    stepFeedbackText = "步骤 ⑤-2：解锁后发送前进帧，小车恢复前进！（若 500ms 内不再继续发帧，将再次触发丢信号保护）"
+                    stepFeedbackText = "步骤 ⑤-2：已请求发送前进帧，请观察车端是否恢复前进。对应手动模式无有效控制超过 500ms 预计触发保护，必须核实实际状态。"
                 },
                 enabled = enabledByWheelLift,
                 modifier = Modifier

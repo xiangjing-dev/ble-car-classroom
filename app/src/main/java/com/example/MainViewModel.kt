@@ -444,7 +444,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                                 isLineFollowTransitioning = false,
                                 lineFollowSessionId = -1,
                                 lineFollowCustomReasonText = if (wasLineFollowRunning && !isCustomActionProto) {
-                                    "续期中断，小车将自动停车"
+                                    "巡线通信中断，车辆可能继续运动！请用车上 F1 停车并确认。"
                                 } else {
                                     null
                                 },
@@ -452,7 +452,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             )
                         }
                         if (wasLineFollowRunning && !isCustomActionProto) {
-                            showToastBanner("续期中断，小车将自动停车")
+                            showToastBanner("巡线通信中断，车辆可能继续运动！请用车上 F1 停车并确认。")
                         }
                     }
                     lastObservedConnectionStatus = ble.connectionStatus
@@ -1300,7 +1300,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     _joystickSession.update {
                         it.copy(
                             isLineFollowRunning = false,
-                            lineFollowCustomReasonText = "续期中断，小车将自动停车"
+                            lineFollowCustomReasonText = "巡线通信中断，车辆可能继续运动！请用车上 F1 停车并确认。"
                         )
                     }
                     break
@@ -1317,7 +1317,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     _joystickSession.update {
                         it.copy(
                             isLineFollowRunning = false,
-                            lineFollowCustomReasonText = "续期中断，小车将自动停车"
+                            lineFollowCustomReasonText = "巡线通信中断，车辆可能继续运动！请用车上 F1 停车并确认。"
                         )
                     }
                     break
@@ -1478,7 +1478,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             if (switchAck == null) {
-                val msg = "小车没有响应，请检查连接"
+                val msg = "响应未确认，车辆可能继续运动。请用车上 F1 停车并确认。"
                 showToastBanner(msg)
                 _joystickSession.update {
                     it.copy(
@@ -1515,7 +1515,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             if (startAck == null) {
-                val msg = "小车没有响应，请检查连接"
+                val msg = "响应未确认，车辆可能继续运动。请用车上 F1 停车并确认。"
                 showToastBanner(msg)
                 executeStopAndReturnToManualFrames()
                 _joystickSession.update {
@@ -1634,7 +1634,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun mapStartFailureMessage(resultCode: Int): String {
         return when (resultCode) {
-            2 -> "还不能启动：请确认小车放在黑线上、传感器已预热，前方 15 cm 内没有障碍。"
+            2 -> "还不能启动：请检查巡线采样是否就绪、速度上限、F1 是否释放，并重新建立巡线会话。巡线不保证避障。"
             3 -> "车上的 F1 键被按住，请松开后重试。"
             else -> "启动失败，请重试"
         }
@@ -1707,7 +1707,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     isLineFollowRunning = false,
                     isLineFollowTransitioning = true,
                     lineFollowSessionId = -1,
-                    lineFollowCustomReasonText = if (isEmergencyStop) "已急停" else null
+                    lineFollowCustomReasonText = if (isEmergencyStop) "已请求急停，请确认车轮静止" else null
                 )
             }
 
@@ -1727,7 +1727,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             val ackOk = executeStopAndReturnToManualFrames()
             if (!ackOk && bleState.value.connectionStatus == BleConnectionStatus.CONNECTED) {
-                showToastBanner("小车没有响应，请检查连接")
+                showToastBanner("响应未确认，车辆可能继续运动。请用车上 F1 停车并确认。")
             }
 
             _joystickSession.update {
@@ -2208,7 +2208,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     rotateCwPressed = false,
                     hornPressed = false,
                     estimatedLightOn = false,
-                    currentActionNameZh = "急停已锁定"
+                    currentActionNameZh = "手机端急停控制已锁定"
                 )
             }
             sendImmediateStopBurst()

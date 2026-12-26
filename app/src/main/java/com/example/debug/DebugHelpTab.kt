@@ -168,7 +168,7 @@ fun DebugHelpTab() {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "固定 8 字节二进制控制帧，建议每 50ms（20Hz）持续发送一帧；超过 500ms 未收到帧，车端触发丢信号保护停车并上锁：",
+                        text = "固定 8 字节二进制控制帧，手动模式建议每 50ms（20Hz）发一帧。对应固件的手动控制失联保护阈值为 500ms；不适用于 LINE 巡线和 AUTO 自主模式，不保证断连后停车：",
                         color = TextSecondary,
                         fontSize = 12.sp
                     )

@@ -1,74 +1,75 @@
 # 蓝牙小车课堂 | BLE Car Classroom
 
-这是我借助 Google AI Studio 开发的 Kotlin Android 应用。一部手机既可以当小车遥控器，也可以当通信实验台：推摇杆时，除了看车的动作，还能观察手机发出的字节、接收车端回报，并对照虚拟小车理解指令。它和[关联的 STC8 智能小车工程](https://github.com/xiangjing-dev/stc8-bluetooth-car)中归档的 Java 遥控 App 1.5.0 是两个不同项目。
+我在学习单片机和 Android 开发时，借助 Google AI Studio 做了这款应用。它把手机遥控器和通信实验台放在一起：推一下摇杆，可以看到控制指令变成了哪几个字节；收到小车回传时，也可以对照原始数据，看懂车端报告的距离、运动方向和停车原因。没有小车，可以先用应用内的模拟器练习。
 
-**本仓库是 1.0 的私有源码归档，不是安装包或可无条件复现的发布版本。** 原始 APK（Android 安装包）留在本地。本次核对了源代码、构建配置、原始 APK 和单片机协议，没有给手机安装应用，也没有连接或测试实车。以下各功能描述以代码为依据。
+`Kotlin` · `Android` · `Jetpack Compose` · `Bluetooth Low Energy（BLE，低功耗蓝牙）`
 
-## 应用里有什么
+## 不接硬件，从这里开始
 
-| 界面与模块 | 可以做什么 | 代码入口 |
+做下面的练习时保持真车断电，尤其是之前开启过「自动重连」时。此处只看手机生成的模拟数据。
+
+1. 在模式选择页进入 **课堂实验 → 实验 2：读懂小车的回传**，点「一键连接虚拟小车观察实时回传」。不必扫描周围的蓝牙设备。
+2. 拖动「虚拟距离」滑杆，留意 `T,1,...` 原始文本里的距离字段，再与下方解析表对照。比如设在 **约 300 mm**，两处读数应同时接近 300 mm（30 cm）。这里改变的是模拟输入，不是手机在测距。
+3. 再进实验 3，把横轴 `X` 调为 `−100`。为什么帧里出现 `9C`？这是 `−100` 用一个有符号字节表示时的十六进制写法。先看懂发送的数据，再判断车端是否按预期响应。
+
+## 功能与源码
+
+| 入口 | 可以做什么 | 从哪里读代码 |
 | --- | --- | --- |
-| 设备与遥控 | 扫描和连接低功耗蓝牙设备，选择读写通道；摇杆给出横纵轴、方向和速度，按钮控制动作。支持内置手柄帧和自定义动作协议。 | [设备通信](app/src/main/java/com/example/ble/BleManager.kt)、[驾驶界面](app/src/main/java/com/example/drive/DriveScreen.kt)、[手柄换算](app/src/main/java/com/example/drive/GamepadFrameEngine.kt) |
-| 巡线与状态 | 识别车端报告的能力，切换巡线、请求开始或停止、发送续期，解析状态与应答。**界面显示停止不等于车轮已经停止。** | [管理帧构造](app/src/main/java/com/example/ble/BleModels.kt)、[会话控制](app/src/main/java/com/example/MainViewModel.kt) |
-| 虚拟小车 | 在手机内模拟接收帧和小车状态，观察动作与保护逻辑。适合先做帧级练习，不能代替真实固件、电机或蓝牙链路。 | [模拟器](app/src/main/java/com/example/ble/VirtualCarSimulator.kt)、[虚拟控制台](app/src/main/java/com/example/drive/VirtualCarScreen.kt) |
-| 串口式调试与协议 | 用文本或十六进制收发字节、查看通信记录、逐字段拆帧；检查或编辑动作协议。这里是 **BLE 通道上的串口式数据**，不是手机 USB 串口。 | [调试台](app/src/main/java/com/example/debug/DebugSerialTab.kt)、[帧解析器](app/src/main/java/com/example/protocol/FrameDissector.kt) |
-| 教学实验 | 七个实验围绕喇叭指令、读回传、拼手柄帧、丢信号、非法帧、管理帧校验、自定义协议检查展开。预测、验证和故障情形都可以从实验界面进入。 | [实验目录](app/src/main/java/com/example/lab/LabModels.kt)、[实验界面](app/src/main/java/com/example/lab/LabScreen.kt) |
-| 记录与个性化 | 本机保存偏好，支持驾驶报告、勋章和装饰主题。课堂本地口令用于界面功能，不代表云端身份认证、订阅或支付系统。 | [本机存储](app/src/main/java/com/example/data/AppPreferencesRepository.kt)、[驾驶报告](app/src/main/java/com/example/vip/VipReportAndMedalScreens.kt) |
+| 驾驶模式 | 发现和连接 BLE 设备、选择可写通道；用摇杆平移或转向、控制声光，也可选择自定义动作协议。摇杆中心有死区，限速与速度曲线参与计算，手指推到头并不等于车轮达到某个实测速率。 | [蓝牙连接](app/src/main/java/com/example/ble/BleManager.kt) · [手柄帧换算](app/src/main/java/com/example/drive/GamepadFrameEngine.kt) |
+| 巡线面板 | 识别兼容车端的能力公告，发起切换、启动、续期或停止请求；用回传查看巡线状态及五路传感器读数。不是所有 BLE 小车都有此面板。 | [会话管理](app/src/main/java/com/example/MainViewModel.kt) · [状态解析](app/src/main/java/com/example/ble/TelemetryParser.kt) |
+| 虚拟小车 | 在手机内接收同类指令，显示俯视运动、模拟障碍物距离和电量，并产生遥测。适合区分「手机没有发对」和「还需要看车端」；不能据此确认真实巡线、无线链路或刹车性能。 | [模拟器](app/src/main/java/com/example/ble/VirtualCarSimulator.kt) |
+| 调试模式 | 用文本或十六进制收发数据、查看记录、逐字节拆帧；分析器列出字节的位置、数值和含义。这里的「串口」是蓝牙通道上的调试界面，不是手机的有线串口。 | [串口调试](app/src/main/java/com/example/debug/DebugSerialTab.kt) · [帧解析器](app/src/main/java/com/example/protocol/FrameDissector.kt) |
+| 协议管理 | 为不同教学固件配置动作指令，检查必要动作及配置格式，再用虚拟小车逐项核对。协议档案中的「停止」不能保证任意真车都认得。 | [协议编辑](app/src/main/java/com/example/protocol/ProtocolEditScreen.kt) · [配置校验](app/src/main/java/com/example/protocol/ProtocolValidator.kt) |
 
-## 一条指令怎样到达电机
+**[七个课堂实验](app/src/main/java/com/example/lab/LabModels.kt)** 按问题组织：① 用喇叭验证下行通信；② 读回传；③ 拼一个手柄帧；④ 观察手动模式丢信号后的保护；⑤ 对比合法帧与非法帧；⑥ 给管理帧做 CRC（Cyclic Redundancy Check，循环冗余校验，用于发现传输错误）；⑦ 自查自己的动作协议。涉及车轮运动的实验在界面上设有架空确认，不应当作真实车辆已经安全的证明。
+
+## 从手指到小车，再回到屏幕
 
 ```mermaid
 flowchart LR
-    UI["遥控 / 调试 / 教学"] --> VM["会话与状态 MainViewModel"]
-    VM --> Frame["手柄帧 / 管理帧 / 自定义字节"]
-    Frame --> BLE["Android BLE 写通道"]
-    BLE --> Module["车载蓝牙模块"]
-    Module --> MCU["STC8 固件"]
-    MCU --> Motors["电机 / 车灯 / 喇叭"]
-    MCU --> Module
-    Module --> RX["BLE 通知 / 字节拼行"]
-    RX --> VM
-    Frame --> Sim["手机内虚拟小车"]
-    Sim --> VM
+    UI["驾驶 / 调试 / 课堂实验"] --> VM["MainViewModel：会话与状态"]
+    VM --> Frame["编码：手柄帧、管理帧或自定义指令"]
+    Frame --> BLE["Android 蓝牙通道"]
+    BLE --> Car["蓝牙模块串口 → STC8 固件"]
+    Car --> Return["车端应答和遥测"]
+    Return --> BLE
+    BLE --> Parse["拼接回传行、解析字段"]
+    Frame --> Sim["手机内的虚拟小车"]
+    Sim --> Parse
+    Parse --> VM
+    VM --> UI
 ```
 
-BLE（Bluetooth Low Energy，低功耗蓝牙）中，手机先发现设备，再发现 GATT（Generic Attribute Profile，通用属性协议）的服务和特征。可以把特征理解为“写指令”和“收通知”的通道。代码优先识别 FFF0/FFF1，支持 FFE0/FFE1 以及手选通道；模块实际广播、特征属性和权限与代码预期相符，才有可能通信。Android 12 及以上需要扫描/连接权限；旧版 Android 的扫描有位置权限要求。应用清单不要求设备一定有 BLE 硬件，这不意味着没有蓝牙也能遥控实车。
+手机使用 GATT（Generic Attribute Profile，通用属性配置文件）：在车端公开的服务中找到可以**写指令**的特征，再通过**通知或指示**收上报。应用能识别常用的 `FFF0/FFF1` 和 `FFE0/FFE1` 服务/特征组合；连上设备不等于选对通道。车端可能把一条上报拆成多段发来，应用会先积累字节，见到回车换行再解析。
 
-内置手柄帧是 8 字节 `DD 77 X Y A B C D`，X 向右为正、Y 向前为正。死区、限幅、曲线和平滑会参与换算，摇杆位移并不直接等于车轮实际转速。管理帧为 `DD 78 OP SEQ ARG 00 00 CRC`；OP 是操作码，SEQ 是序号，CRC（Cyclic Redundancy Check，循环冗余校验）帮助检测传输错误，不是身份认证。车端上报和应答经 [TelemetryParser](app/src/main/java/com/example/ble/TelemetryParser.kt) 解析；给出发送记录不等于车端已执行。
-
-**联调前必读：[与综合赛车固件的协议兼容性](docs/protocol-compatibility.md)。** 当前应用的“续期中断，小车将自动停车”不能作为综合固件 LINE 自动巡线的安全保证。不要用断开蓝牙代替停车。AUTO 避障不等于 LINE 巡线，虚拟小车结果也不等于实车结果。
-
-## 技术栈与目录
-
-- Kotlin、Jetpack Compose（声明式界面）、Material 3、ViewModel（界面状态）、协程与 StateFlow（异步任务与可观察状态）、Preferences DataStore（本机偏好存储）。应用没有通过蓝牙代码调用 Google AI Studio 在线推理。
-- Android Gradle Plugin（Android 构建插件）9.1.1；Gradle 9.3.1；Compose 编译插件版本 2.2.10；Java 源码目标 11 与**运行 Gradle 的 JDK 17** 是两回事。
-- 包名 `com.aistudio.blecarclassroom.hmrcxk`，源码命名空间 `com.example`。配置声明版本 `1.0`（内部版本号 `1`）、最低 API 24、目标 API 36、编译 API 36.1。不要用 API 35 改写配置来声称构建验证通过。
-- [版本目录](gradle/libs.versions.toml)列出的库不一定被应用启用，实际依赖以[应用构建文件](app/build.gradle.kts)的非注释声明为准。
-
-```text
-app/
-  src/main/AndroidManifest.xml       权限、启动入口
-  src/main/java/com/example/         界面与会话状态
-    ble/  drive/  protocol/          通信、遥控与协议
-    debug/  lab/  data/  ui/  vip/   调试、实验、本机存储与界面
-  src/main/res/                      可归档的资源定义；部分资源仅本地保留
-  src/test/                          JVM 单元测试与 Robolectric 界面测试
-  src/androidTest/                   设备端测试
-gradle/                              依赖版本与 Wrapper 版本记录
-docs/                                协议对照和恢复说明
-```
-
-## 怎么构建，哪些已经验证
-
-从仓库克隆后，**先读[本地恢复与构建说明](docs/build-and-recovery.md)**。少了视觉资源、两个代码形式的视觉文件或合适的工具链，都不能假设 `assembleDebug` 能成功。不要用占位图片假装恢复了原界面。
-
-| 检查项 | 本次证据和边界 |
+| 线上数据 | 怎么读 |
 | --- | --- |
-| 原始导出 APK | 本地原包 12,028,541 字节；Android 工具读出相同的包名和版本，APK v2 签名校验通过。这只证明检查的那个文件，不证明手机上安装的是同一份。 |
-| 独立构建 | 本机已有 JDK 17、API 35 和 Build Tools 35.0.0；本次未取得完整 9.3.1 构建入口和所需 SDK 36.1 工具链，未产出独立 APK。 |
-| 测试 | 导出源码中有 13 个普通 JVM 测试、6 个 Robolectric 测试和 1 个设备测试；“存在测试”不等于“20 项通过”。本次未运行这些测试。 |
-| 手机与小车 | 作者已有手机安装版本；本次不读取手机安装信息，不触发实车动作，不声称确认其版本、签名一致性、通信距离或实际停车效果。 |
+| `DD 77 X Y A B C D` | 固定八字节手柄帧。`X/Y` 是 −100 到 100 的有符号值，向右、向前为正；后四项是独立的 0/1 按键值。例如 `DD 77 00 00 00 00 01 00` 表示摇杆居中、喇叭键按下。 |
+| `DD 78 OP SEQ ARG 00 00 CRC` | 管理帧。操作码 `OP` 表示握手、切模式等；序号 `SEQ` 帮助匹配应答；`ARG` 是参数。最后一字节是前七字节的 CRC-8。**手柄帧没有这个校验字节。** |
+| `T,1,...`、`L,1,...`、`A,...` | 分别是普通遥测、巡线遥测、管理应答。手机的发送记录、车端回包和实际车轮状态是三种不同的证据。 |
 
-## 归档边界
+**连接实车之前，请读[协议兼容性与停车边界](docs/protocol-compatibility.md)。** 对应综合固件中，`LINE` 是巡线，`AUTO` 是自主避障，两者不是同一个模式。已启动的巡线在续期中断或蓝牙掉线后仍可能运行，包括原地找线。不要用退出应用、断开蓝牙或一个「已发送」提示代替停车。首次实车联调应架空车轮、准备车端物理停车手段，并实际确认车轮状态。虚拟小车的内置管理握手不等于完整的真车巡线会话。
 
-这是作者在 Google AI Studio 辅助下开发的工程，不代表 Google 或课程品牌的官方产品。首批仅保存已审核的源码、配置和文档；不附原始 APK、真实密码、签名文件、工作区历史或待确认的品牌标识、动画和图标。没有为整个项目添加开源许可证。私有保存也不代表获得第三方素材的再分发权。仓库之外仍有原始导出，恢复明细见[归档说明](docs/build-and-recovery.md)。
+## 工程与构建
+
+应用界面采用 **Jetpack Compose**（用 Kotlin 声明界面）及 Material 3 组件；`MainViewModel` 管理界面状态和异步通信，`StateFlow` 让页面订阅状态变化；Preferences DataStore 保存本机偏好和课堂进度。核心遥控、模拟和拆帧不需要云端模型服务。
+
+| 想了解什么 | 工程入口 |
+| --- | --- |
+| 应用怎样启动，需要哪些权限？ | [AndroidManifest.xml](app/src/main/AndroidManifest.xml) · [MainActivity.kt](app/src/main/java/com/example/MainActivity.kt) |
+| 怎样保存协议、设置与进度？ | [AppPreferencesRepository.kt](app/src/main/java/com/example/data/AppPreferencesRepository.kt) |
+| 怎样构建，哪些东西不随仓库分发？ | [构建与本地配置说明](docs/build-and-recovery.md) · [应用构建配置](app/build.gradle.kts) · [依赖版本](gradle/libs.versions.toml) |
+
+工程版本 `1.0`（版本号 `1`），最低支持 Android API（Application Programming Interface，应用程序接口）级别 24，目标 36，编译平台 **36.1**。构建需要 JDK（Java Development Kit，Java 开发工具包）17、Gradle 9.3.1、Android Gradle Plugin（Android 构建插件）9.1.1 和 Android Build Tools（构建工具）36.0.0。仓库包含官方 Gradle Wrapper（包装器，负责调用项目指定的 Gradle 版本）。首次构建仍需取得匹配的工具及依赖，安装方法和逐条命令见构建说明。不要用降低编译平台的方式跳过检查。
+
+## 哪些已经核对，哪些还没有
+
+| 项目 | 当前证据 |
+| --- | --- |
+| 协议及测试设计 | 已按应用与车端源码对照帧格式。此前独立按字节复算了 6 个管理帧的 CRC-8，6/6 与样本一致；这不是一次无线收发测试。仓库有 [13 个普通单元测试](app/src/test/java/com/example/ExampleUnitTest.kt)、[6 个 Robolectric 本机模拟测试](app/src/test/java/com/example/ExampleRobolectricTest.kt)、[1 个设备侧测试](app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt)。这是用例数，不是通过数。 |
+| 中性视觉资源 | AAPT2（Android Asset Packaging Tool 2，安卓资源打包工具）已编译主模块资源，并用 Android 35 和最小测试清单完成资源链接，两步退出码均为 0。静态核对的 9 项资源引用、13 项图标调用均有对应定义。这没有编译 Kotlin，也没有验证真实应用清单或 Android 36.1 的整套构建。 |
+| 从本仓库重新构建 | 本轮未完成 Gradle 全量编译、上述测试套件或生成独立调试安装包。原始 Android 安装包不随仓库发布，不能作为本版源码成功构建的证据。 |
+| 无线与车辆 | 未用本版源码验证真实蓝牙收发、巡线、方向映射或停车效果。手机内的模拟数据只说明模拟器的行为。 |
+
+本仓库使用中性的矢量图标和启动画面，不复刻原版应用的品牌视觉；相同的版本号并不代表同一个安装包。这是个人学习作品，不是 Google 或课程品牌的官方应用。项目未声明统一开源许可；第三方依赖及工具遵循各自的许可证，见[第三方资源与授权说明](docs/third-party.md)。原始品牌视觉材料和签名密钥不随源码分发。
